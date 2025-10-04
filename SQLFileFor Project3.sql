@@ -1,0 +1,20 @@
+SELECT * FROM data_analyst_project1.`nashville housing data for data cleaning`;
+Alter table data_analyst_project1.`nashville housing data for data cleaning` add salesdateconverted date;
+update data_analyst_project1.`nashville housing data for data cleaning` set salesdateconverted = convert(SaleDate,signed);
+SELECT PropertyAddress FROM data_analyst_project1.`nashville housing data for data cleaning` where PropertyAddress is null;
+SELECT * FROM data_analyst_project1.`nashville housing data for data cleaning` where PropertyAddress is null;
+SELECT PropertyAddress FROM data_analyst_project1.`nashville housing data for data cleaning` order by ParcelID;
+SELECT * FROM data_analyst_project1.`nashville housing data for data cleaning` a join data_analyst_project1.`nashville housing data for data cleaning` b on a.parcelID=b.parcelID and a.uniqueID<>b.uniqueID;
+SELECT a.ParcelID,a.PropertyAddress,b.ParcelID,b.PropertyAddress FROM data_analyst_project1.`nashville housing data for data cleaning` a join data_analyst_project1.`nashville housing data for data cleaning` b on a.parcelID=b.parcelID and a.uniqueID<>b.uniqueID where a.PropertyAddress is null;
+SELECT a.ParcelID,a.PropertyAddress,b.ParcelID,b.PropertyAddress, ifnull(a.PropertyAddress,b.PropertyAddress) FROM data_analyst_project1.`nashville housing data for data cleaning` a join data_analyst_project1.`nashville housing data for data cleaning` b on a.parcelID=b.parcelID and a.uniqueID<>b.uniqueID where a.PropertyAddress is null;
+update data_analyst_project1.`nashville housing data for data cleaning` a join data_analyst_project1.`nashville housing data for data cleaning` b on a.parcelID=b.parcelID and a.uniqueID<>b.uniqueID set a.PropertyAddress= ifnull(a.PropertyAddress,b.PropertyAddress) where a.PropertyAddress is null;
+select substr(PropertyAddress,1,instr(PropertyAddress,',')-1) as address, substr(PropertyAddress,instr(PropertyAddress,',')+1,length(PropertyAddress)) as Addresses from data_analyst_project1.`nashville housing data for data cleaning`;
+alter table data_analyst_project1.`nashville housing data for data cleaning` add PropertySplitAddress varchar(255);
+update data_analyst_project1.`nashville housing data for data cleaning` set PropertySplitAddress= substr(PropertyAddress,1,instr(PropertyAddress,',')-1);
+alter table data_analyst_project1.`nashville housing data for data cleaning` add PropertySplitCity varchar(255);
+update data_analyst_project1.`nashville housing data for data cleaning` set PropertySplitCity= substr(PropertyAddress,instr(PropertyAddress,',')+1,length(PropertyAddress));
+select distinct(SoldAsVacant),count(SoldAsVacant) from data_analyst_project1.`nashville housing data for data cleaning` group by SoldAsVacant order by 2;
+update data_analyst_project1.`nashville housing data for data cleaning` set SoldAsVacant = case when SoldAsVacant='Y' then 'YES' when SoldAsVacant='N' then 'NO' else SoldAsVacant end;
+Select *,ROW_NUMBER() OVER (PARTITION BY ParcelID, PropertyAddress, SalePrice, SaleDate, LegalReference ORDER BY UniqueID) row_num From data_analyst_project1.`nashville housing data for data cleaning`;
+with RowNumCTE as(Select *,ROW_NUMBER() OVER (PARTITION BY ParcelID, PropertyAddress, SalePrice, SaleDate, LegalReference ORDER BY UniqueID) row_num From data_analyst_project1.`nashville housing data for data cleaning`)
+Select * From RowNumCTE Where row_num > 1 Order by PropertyAddress; 
